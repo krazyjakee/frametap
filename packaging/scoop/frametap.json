@@ -1,12 +1,12 @@
 {
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Cross-platform screen capture CLI for macOS, Linux, and Windows",
   "homepage": "https://github.com/krazyjakee/frametap",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/krazyjakee/frametap/releases/download/v0.1.3/frametap-cli-windows.zip",
-      "hash": "f1cc8824796a3d7ec969d51b2690ca142bbb498a8b1bbc6dcff984e0d237c28c"
+      "url": "https://github.com/krazyjakee/frametap/releases/download/v0.2.0/frametap-cli-windows.zip",
+      "hash": "9ea369aeb5c96873fc16e8bc6946aad68e7ba162958c8c1e893c327dc5fab320"
     }
   },
   "bin": "frametap.exe",

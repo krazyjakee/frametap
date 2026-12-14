@@ -1,6 +1,6 @@
 # Maintainer: Jacob Cattrall <https://github.com/krazyjakee>
 pkgname=frametap-bin
-pkgver=0.1.3
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Cross-platform screen capture CLI for macOS, Linux, and Windows"
 arch=('x86_64')
@@ -10,7 +10,7 @@ depends=('libx11' 'libxext' 'libxfixes' 'libxinerama' 'pipewire' 'systemd-libs' 
 provides=('frametap')
 conflicts=('frametap')
 source=("https://github.com/krazyjakee/frametap/releases/download/v${pkgver}/frametap-cli-linux.zip")
-sha256sums=('ff507e52f1d6b94c60d94392809802c0f45a04400f100c6f0f81214e929cf602')
+sha256sums=('6d8eec82cf92f76de4c7303a3037962a6ab0379da390f6e1e374f71db6fe277f')
 
 package() {
     install -Dm755 frametap "${pkgdir}/usr/bin/frametap"
