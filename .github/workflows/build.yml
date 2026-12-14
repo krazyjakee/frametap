@@ -89,8 +89,17 @@ jobs:
           sleep 1
           DISPLAY=:99 ./tests/test_runner "[integration]" --colour-mode ansi
 
-      - name: Run integration tests (macOS / Windows)
-        if: runner.os != 'Linux'
+      - name: Run integration tests (macOS with changing screen content)
+        if: runner.os == 'macOS'
+        run: |
+          clang++ -fobjc-arc -framework AppKit tests/macos_test_window.mm -o "$RUNNER_TEMP/test-window"
+          "$RUNNER_TEMP/test-window" &
+          window_pid=$!
+          trap 'kill "$window_pid"' EXIT
+          ./tests/test_runner "[integration]" --colour-mode ansi
+
+      - name: Run integration tests (Windows)
+        if: runner.os == 'Windows'
         run: ./tests/test_runner "[integration]" --colour-mode ansi
         shell: bash
 
