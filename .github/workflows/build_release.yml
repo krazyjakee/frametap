@@ -2,6 +2,11 @@ name: Build Release
 
 on:
   workflow_dispatch:
+    inputs:
+      apt_release:
+        description: "Publish only the APT package from an existing release (e.g. v0.2.0)"
+        type: string
+        required: false
   push:
     tags:
       - "v*.*.*"
@@ -15,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: inputs.apt_release == ''
     name: Build for ${{ matrix.os-name }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -291,7 +297,11 @@ jobs:
     name: Publish to APT repository
     runs-on: ubuntu-latest
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/')
+    if: >-
+      !cancelled() && (needs.release.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && inputs.apt_release != ''))
+    env:
+      APT_TAG: ${{ inputs.apt_release || github.ref_name }}
     permissions:
       contents: write
     steps:
@@ -302,10 +312,23 @@ jobs:
           path: site
 
       - name: Download .deb artifact
+        if: inputs.apt_release == ''
         uses: actions/download-artifact@v4
         with:
           name: frametap-deb
           path: debs
+
+      - name: Download published .deb for an APT retry
+        if: inputs.apt_release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$APT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          package="frametap_${APT_TAG#v}_amd64.deb"
+          gh release download "$APT_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$package" --pattern checksums-sha256.txt --dir debs
+          cd debs
+          awk -v pkg="$package" '$2 == pkg' checksums-sha256.txt | sha256sum --check -
 
       - name: Import GPG key
         run: |
@@ -315,7 +338,7 @@ jobs:
 
       - name: Update APT repository
         run: |
-          sudo apt-get update && sudo apt-get install -y dpkg-dev
+          sudo apt-get update && sudo apt-get install -y dpkg-dev apt-utils
 
           mkdir -p site/apt/pool site/apt/dists/stable/main/binary-amd64
           cp debs/*.deb site/apt/pool/
@@ -357,7 +380,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Update APT repo for ${{ github.ref_name }}"
+          git diff --cached --quiet || git commit -m "Update APT repo for $APT_TAG"
           git push
 
   update-packaging:
