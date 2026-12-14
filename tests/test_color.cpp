@@ -161,3 +161,29 @@ TEST_CASE("Multi-pixel src-dst", "[unit][color]") {
   CHECK(dst[6] == 50); // pixel 1: B
   CHECK(dst[7] == 80); // pixel 1: A
 }
+
+TEST_CASE("Unaligned conversion preserves tails and padding", "[unit][color]") {
+  for (size_t pixels = 0; pixels <= 33; ++pixels) {
+    CAPTURE(pixels);
+    std::vector<uint8_t> src(4 * pixels + 2, 0x5a);
+    auto expected = src;
+    for (size_t i = 1; i <= pixels * 4; ++i)
+      src[i] = static_cast<uint8_t>(17 * i);
+    for (size_t i = 1; i <= pixels * 4; i += 4) {
+      expected[i] = src[i + 2];
+      expected[i + 1] = src[i + 1];
+      expected[i + 2] = src[i];
+      expected[i + 3] = src[i + 3];
+    }
+    auto inplace = src;
+    bgra_to_rgba(inplace.data() + 1, pixels);
+    CHECK(inplace == expected);
+    std::vector<uint8_t> dst(src.size(), 0x5a);
+    bgra_to_rgba(src.data() + 1, dst.data() + 1, pixels);
+    CHECK(dst == expected);
+    for (size_t i = 4; i <= pixels * 4; i += 4)
+      expected[i] = 255;
+    bgra_to_rgba<true>(src.data() + 1, dst.data() + 1, pixels);
+    CHECK(dst == expected);
+  }
+}

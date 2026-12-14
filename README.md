@@ -353,6 +353,23 @@ auto monitors = frametap::get_monitors();
 auto windows  = frametap::get_windows();
 ```
 
+### Repeated screenshots on X11
+
+Keep one `FrameTap` instance alive for successive calls to `screenshot()`.
+It reuses the display connection and, when MIT-SHM is available, the shared
+buffer for captures of the same size. Each call reads fresh pixels and returns
+an independently owned RGBA image. Starting a new CLI process for each shot
+pays the setup cost each time.
+
+To measure repeated captures on a 1080p virtual display with Catch2 and Xvfb
+installed, run these commands from the repository root.
+
+```bash
+scons tests/test_runner
+env -u WAYLAND_DISPLAY xvfb-run -a -s '-screen 0 1920x1080x24 -noreset' \
+  ./tests/test_runner 'Screenshot latency,Streaming throughput,BMP encoding throughput'
+```
+
 ### Integration
 
 Link the static library into your project:

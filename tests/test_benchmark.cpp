@@ -58,6 +58,13 @@ TEST_CASE("Screenshot latency", "[benchmark][integration]") {
   FrameTap ft;
 
   BENCHMARK("Full screen screenshot") { return ft.screenshot(); };
+#if defined(__linux__) && !defined(__ANDROID__)
+  if (!std::getenv("WAYLAND_DISPLAY")) {
+    BENCHMARK("320x240 X11 region screenshot") {
+      return ft.screenshot({0, 0, 320, 240});
+    };
+  }
+#endif
 }
 
 TEST_CASE("Streaming throughput", "[benchmark][integration]") {

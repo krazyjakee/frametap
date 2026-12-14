@@ -1,11 +1,10 @@
+#include "bmp.h"
 #include "cli_args.h"
 #include <frametap/frametap.h>
 #include <frametap/version.h>
 
 #include <cstdint>
 #include <cstdio>
-#include <cstring>
-#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -20,55 +19,6 @@
 #ifdef FRAMETAP_CLI_RECEIVING
 #include <frametap/receiving.h>
 #endif
-
-static bool save_bmp(const char *path, const frametap::ImageData &img) {
-  const uint32_t w = static_cast<uint32_t>(img.width);
-  const uint32_t h = static_cast<uint32_t>(img.height);
-  const uint32_t row_bytes = w * 3;
-  const uint32_t pad = (4 - (row_bytes % 4)) % 4;
-  const uint32_t stride = row_bytes + pad;
-  const uint32_t pixel_size = stride * h;
-  const uint32_t file_size = 54 + pixel_size;
-
-  std::ofstream out(path, std::ios::binary);
-  if (!out)
-    return false;
-
-  // BMP file header (14 bytes)
-  uint8_t hdr[54] = {};
-  hdr[0] = 'B';
-  hdr[1] = 'M';
-  std::memcpy(hdr + 2, &file_size, 4);
-  uint32_t offset = 54;
-  std::memcpy(hdr + 10, &offset, 4);
-
-  // DIB header (BITMAPINFOHEADER, 40 bytes)
-  uint32_t dib_size = 40;
-  std::memcpy(hdr + 14, &dib_size, 4);
-  std::memcpy(hdr + 18, &w, 4);
-  std::memcpy(hdr + 22, &h, 4);
-  uint16_t planes = 1;
-  std::memcpy(hdr + 26, &planes, 2);
-  uint16_t bpp = 24;
-  std::memcpy(hdr + 28, &bpp, 2);
-  std::memcpy(hdr + 34, &pixel_size, 4);
-
-  out.write(reinterpret_cast<const char *>(hdr), 54);
-
-  // Pixel data: BMP stores rows bottom-to-top, BGR order
-  const uint8_t zero[3] = {};
-  for (uint32_t y = h; y-- > 0;) {
-    for (uint32_t x = 0; x < w; ++x) {
-      size_t i = (static_cast<size_t>(y) * w + x) * 4; // RGBA offset
-      uint8_t bgr[3] = {img.data[i + 2], img.data[i + 1], img.data[i]};
-      out.write(reinterpret_cast<const char *>(bgr), 3);
-    }
-    if (pad > 0)
-      out.write(reinterpret_cast<const char *>(zero), pad);
-  }
-
-  return out.good();
-}
 
 // --- Interactive helpers ---
 
@@ -223,7 +173,7 @@ static int run_interactive(const char *output) {
     return 1;
   }
 
-  if (save_bmp(output, image)) {
+  if (cli::save_bmp(output, image)) {
     std::printf("Saved %zux%zu screenshot to %s\n", image.width, image.height,
                 output);
   } else {
@@ -545,7 +495,7 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  if (save_bmp(args.output.c_str(), image)) {
+  if (cli::save_bmp(args.output.c_str(), image)) {
     std::printf("Saved %zux%zu screenshot to %s\n", image.width, image.height,
                 args.output.c_str());
   } else {

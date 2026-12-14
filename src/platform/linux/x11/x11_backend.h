@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../../backend.h"
+#include "../capture_area.h"
 
 #include <X11/Xlib.h>
 #include <X11/extensions/XShm.h>
@@ -30,21 +31,20 @@ public:
 
 private:
   void open_display();
-  void compute_capture_area();
+  void validate_region(Rect region) const;
+  CaptureArea capture_area(Rect region);
   void init_shm(int width, int height);
   void cleanup_shm();
-  ImageData capture_frame();
+  // Caller holds state_mutex_ through the read and pixel conversion.
+  bool read_image(CaptureArea area, ImageData &result);
   void capture_loop(std::stop_token token);
 
   Display *display_ = nullptr;
-  int screen_ = 0;
-  ::Window root_ = 0;
   ::Window target_ = 0;
   bool capture_window_ = false;
 
   Rect region_{};
-  int cap_x_ = 0, cap_y_ = 0;
-  int cap_w_ = 0, cap_h_ = 0;
+  XWindowAttributes attrs_{};
 
   XShmSegmentInfo shm_info_{};
   XImage *shm_image_ = nullptr;
@@ -55,17 +55,12 @@ private:
   std::jthread capture_thread_;
   std::atomic<bool> paused_{false};
 
-  // Protects region_, cap_x/y/w/h_, and SHM state from concurrent access
-  // between the capture thread and set_region() calls.
+  // Serializes screenshots, stream reads and region changes on this display.
   std::mutex state_mutex_;
 };
 
 // Enumeration helpers
 std::vector<frametap::Monitor> x11_enumerate_monitors();
 std::vector<frametap::Window> x11_enumerate_windows();
-
-// Standalone screenshot helper (opens its own display connection)
-ImageData x11_take_screenshot(::Window target, Rect region,
-                              bool capture_window);
 
 } // namespace frametap::internal

@@ -1,12 +1,10 @@
 #include "wl_backend.h"
-#include "../../../util/color.h"
-#include "../../../util/safe_alloc.h"
+#include "wl_pixels.h"
 
 #include <pipewire/pipewire.h>
 #include <spa/param/video/format-utils.h>
 #include <spa/param/video/format.h>
 
-#include <cstring>
 #include <unistd.h>
 
 namespace frametap::internal {
@@ -213,79 +211,15 @@ void WaylandBackend::on_process() {
     return;
   }
 
-  // Convert to RGBA
-  ImageData image;
-  image.width = static_cast<size_t>(w);
-  image.height = static_cast<size_t>(h);
-  // H6: Overflow-checked allocation
-  image.data.resize(checked_rgba_size(image.width, image.height));
-
-  for (int y = 0; y < h; y++) {
-    const uint8_t *row = src + y * stride;
-    uint8_t *dst = image.data.data() + y * w * 4;
-
-    switch (video_format_) {
-    case SPA_VIDEO_FORMAT_BGRx:
-    case SPA_VIDEO_FORMAT_BGRA:
-      bgra_to_rgba(row, dst, static_cast<size_t>(w));
-      break;
-    case SPA_VIDEO_FORMAT_RGBA:
-      std::memcpy(dst, row, static_cast<size_t>(w) * 4);
-      break;
-    case SPA_VIDEO_FORMAT_RGBx:
-      std::memcpy(dst, row, static_cast<size_t>(w) * 4);
-      // Set alpha channel to 255
-      for (int x = 0; x < w; x++)
-        dst[x * 4 + 3] = 255;
-      break;
-    default:
-      // Unknown format — try BGRA conversion as best guess
-      bgra_to_rgba(row, dst, static_cast<size_t>(w));
-      break;
-    }
-  }
-
-  // H2: Apply region crop — snapshot region under lock
-  Rect region_copy;
+  Rect region;
   {
     std::lock_guard lock(state_mutex_);
-    region_copy = region_;
+    region = region_;
   }
-
-  if (region_copy.width > 0 && region_copy.height > 0) {
-    int rx = static_cast<int>(region_copy.x);
-    int ry = static_cast<int>(region_copy.y);
-    int rw = static_cast<int>(region_copy.width);
-    int rh = static_cast<int>(region_copy.height);
-
-    // Clamp negatives
-    if (rx < 0) { rw += rx; rx = 0; }
-    if (ry < 0) { rh += ry; ry = 0; }
-
-    // Clamp to frame bounds
-    if (rx + rw > w)
-      rw = w - rx;
-    if (ry + rh > h)
-      rh = h - ry;
-
-    if (rx >= 0 && ry >= 0 && rw > 0 && rh > 0 &&
-        (rw != w || rh != h || rx != 0 || ry != 0)) {
-      ImageData cropped;
-      cropped.width = static_cast<size_t>(rw);
-      cropped.height = static_cast<size_t>(rh);
-      cropped.data.resize(checked_rgba_size(cropped.width, cropped.height));
-
-      for (int cy = 0; cy < rh; cy++) {
-        const uint8_t *srow =
-            image.data.data() + (ry + cy) * w * 4 + rx * 4;
-        uint8_t *drow = cropped.data.data() + cy * rw * 4;
-        std::memcpy(drow, srow, static_cast<size_t>(rw) * 4);
-      }
-      image = std::move(cropped);
-    }
-  }
-
+  auto image = wl_copy_region(src, stride, w, h, video_format_, region);
   pw_stream_queue_buffer(pw_stream_, buf);
+  if (image.data.empty())
+    return;
 
   // M6: Compute frame duration under lock
   auto now = std::chrono::steady_clock::now();
@@ -351,7 +285,10 @@ ImageData WaylandBackend::screenshot(Rect region) {
     Rect region{};
   } state;
   state.loop = loop;
-  state.region = (region.width > 0 && region.height > 0) ? region : region_;
+  {
+    std::lock_guard lock(state_mutex_);
+    state.region = (region.width > 0 && region.height > 0) ? region : region_;
+  }
 
   struct spa_hook listener{};
   spa_zero(listener);
@@ -429,56 +366,11 @@ ImageData WaylandBackend::screenshot(Rect region) {
     if (buf && buf->buffer->datas[0].data) {
       auto *src = static_cast<const uint8_t *>(buf->buffer->datas[0].data);
       int stride = buf->buffer->datas[0].chunk->stride;
-      int w = state.width, h = state.height;
-
-      result.width = static_cast<size_t>(w);
-      result.height = static_cast<size_t>(h);
-      // H6: Overflow-checked allocation
-      result.data.resize(checked_rgba_size(result.width, result.height));
-
-      for (int y = 0; y < h; y++) {
-        const uint8_t *row = src + y * stride;
-        uint8_t *dst = result.data.data() + y * w * 4;
-        switch (state.format) {
-        case SPA_VIDEO_FORMAT_BGRx:
-        case SPA_VIDEO_FORMAT_BGRA:
-          bgra_to_rgba(row, dst, static_cast<size_t>(w));
-          break;
-        default:
-          std::memcpy(dst, row, static_cast<size_t>(w) * 4);
-          break;
-        }
-      }
-      pw_stream_queue_buffer(stream, buf);
-
-      // Apply region crop
-      Rect &r = state.region;
-      if (r.width > 0 && r.height > 0) {
-        int rx = static_cast<int>(r.x), ry = static_cast<int>(r.y);
-        int rw = static_cast<int>(r.width), rh = static_cast<int>(r.height);
-
-        // Clamp negatives
-        if (rx < 0) { rw += rx; rx = 0; }
-        if (ry < 0) { rh += ry; ry = 0; }
-
-        if (rx + rw > w)
-          rw = w - rx;
-        if (ry + rh > h)
-          rh = h - ry;
-        if (rx >= 0 && ry >= 0 && rw > 0 && rh > 0) {
-          ImageData cropped;
-          cropped.width = static_cast<size_t>(rw);
-          cropped.height = static_cast<size_t>(rh);
-          cropped.data.resize(checked_rgba_size(cropped.width, cropped.height));
-          for (int cy = 0; cy < rh; cy++) {
-            std::memcpy(cropped.data.data() + cy * rw * 4,
-                        result.data.data() + (ry + cy) * w * 4 + rx * 4,
-                        static_cast<size_t>(rw) * 4);
-          }
-          result = std::move(cropped);
-        }
-      }
+      result = wl_copy_region(src, stride, state.width, state.height,
+                              state.format, state.region);
     }
+    if (buf)
+      pw_stream_queue_buffer(stream, buf);
   }
 
   // Cleanup
