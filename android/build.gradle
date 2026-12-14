@@ -1,6 +1,11 @@
+// Shared GitHub runners can hit Maven Central's per-IP rate limit.
+// Use Google's Central mirror first in CI for both plugins and app libraries.
 buildscript {
     repositories {
         google()
+        if (System.getenv('GITHUB_ACTIONS') == 'true') {
+            maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        }
         mavenCentral()
     }
     dependencies {
@@ -11,6 +16,9 @@ buildscript {
 allprojects {
     repositories {
         google()
+        if (System.getenv('GITHUB_ACTIONS') == 'true') {
+            maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        }
         mavenCentral()
     }
 }
