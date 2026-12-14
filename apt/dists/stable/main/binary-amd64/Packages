@@ -32,3 +32,20 @@ Description: Cross-platform screen capture CLI
  Frametap lets you take screenshots of your entire screen, a specific
  monitor, a window, or a custom region from the command line.
 
+Package: frametap
+Version: 0.2.0
+Architecture: amd64
+Maintainer: Jacob Cattrall <https://github.com/krazyjakee>
+Depends: libx11-6, libxext6, libxfixes3, libxinerama1, libpipewire-0.3-0, libsystemd0, libwayland-client0
+Filename: pool/frametap_0.2.0_amd64.deb
+Size: 69600
+MD5sum: 464a3088ced58f6d8fd96a657ef19b1f
+SHA1: 054532cdb96cb907d9f188ec4dc34d52e87e1028
+SHA256: ad451b2c4782397e8d7a0013e83c8717d82315d9d65c66106d79984d55cfff1f
+Section: utils
+Priority: optional
+Homepage: https://github.com/krazyjakee/frametap
+Description: Cross-platform screen capture CLI
+ Frametap lets you take screenshots of your entire screen, a specific
+ monitor, a window, or a custom region from the command line.
+
