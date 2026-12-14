@@ -5,20 +5,20 @@ Codename: stable
 Architectures: amd64
 Components: main
 Description: Frametap APT repository
-Date: Mon, 14 Dec 2026 20:47:54 +0000
+Date: Mon, 14 Dec 2026 20:53:28 +0000
 MD5Sum:
- 649a268f28cd655481aef9b1d4de9ce7              177 Release
- 791cf84459d378a069e8e251d8862799             2082 main/binary-amd64/Packages
- f3a2c9ae25dc4af72e1dd6ab06eef34d              712 main/binary-amd64/Packages.gz
+ f279b8bc30e5b18d300ad79898ee3dbe              177 Release
+ 21a521664fa443dd08e15332d2242ff0             2082 main/binary-amd64/Packages
+ b63b315eefd7521b193b37cd47df9b1b              714 main/binary-amd64/Packages.gz
 SHA1:
- d1a18af43b45a4a7702b4ed8ff34abaeb149ac66              177 Release
- 6f29d073845386eb9caa08e14a507c61c522cd8d             2082 main/binary-amd64/Packages
- 1280fb5694a68f53f8567adeb786cf2329380e79              712 main/binary-amd64/Packages.gz
+ 9b230a44987d288ee83cd2e0c6443dafefaeb327              177 Release
+ 0aa5033bed32e9109fe44e828eae9b66987361db             2082 main/binary-amd64/Packages
+ 811835debf9cf40b61f635a2afd412eb813cbe39              714 main/binary-amd64/Packages.gz
 SHA256:
- 428a3ff14384a846b3d320e3f529a00a70243d89813b479e900b347415fa46bf              177 Release
- 54d9879d1d41135e3192ec76fa91152eb06823547283e43d120033a0267b63f9             2082 main/binary-amd64/Packages
- fcfeb37ed1960dce8be148c06162aa5f96df9906f619a8de44790723f3839926              712 main/binary-amd64/Packages.gz
+ afe637d76a08be93362255025572031626f2d684f6dfb29084d2995c86d1db0e              177 Release
+ c13595beb25e3e571a3ca706aad0c3953709bf248805abc76448f4e0475855ef             2082 main/binary-amd64/Packages
+ b983dc9c555f2672b787fe18728a79093d1bd2969fbdf9c4b0f72e3f778a9c54              714 main/binary-amd64/Packages.gz
 SHA512:
- 547cfb2a981ee447bc49586214e8ec4fc6179bd899bfa6a4d87e1c5f2aec11bb56b4d9035e77b296a551a12f144a39a00efcfa8896f947888a053147ec3c4c8e              177 Release
- 29a9b89fa62d64a9fdfc2ced1871ba241261c40e49ebd92275cf7fc21c353e72521a9e29fd06d8a0fb0eca4b757723dd5c9e96634ef9d1f03a005e4f918a5a22             2082 main/binary-amd64/Packages
- 448709a19eeb8b5c456b65bc18c8bafe074bb81d8a71ce7c72370b1732867b169ba3c6a83f1bbd6c3781602040dde48ccc8d05b802e1820797d7a11802efceec              712 main/binary-amd64/Packages.gz
+ 970359719378edd324c5ac442262ca7bdc1fae57a7b72f4c799d0f66f1719937094e5238e5c939a2c3fdfaabbbe688de1f585d979482fbbbb2ba7f6dc773fb98              177 Release
+ 44d306c11cfc14904bbc62f426ad9e8675cd9c04ca28dc027030b8bb4b6d7f89b3da52b370867ba03534e108db2191d7ce1471d73e92904bc7d07b3826973027             2082 main/binary-amd64/Packages
+ 2a1cda146e0346f09d34df742983fe6b5793b0b6acfae658cd4b8f7a910edaa0ff477636176d7c0f0d84f9f87664f64dfda60a6960f716b8d340dbf773fd4e55              714 main/binary-amd64/Packages.gz
