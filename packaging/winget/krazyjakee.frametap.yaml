@@ -10,7 +10,7 @@ PackageUrl: https://github.com/krazyjakee/frametap
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/krazyjakee/frametap/releases/download/v0.2.0/frametap-cli-windows.zip
-    InstallerSha256: 9ea369aeb5c96873fc16e8bc6946aad68e7ba162958c8c1e893c327dc5fab320
+    InstallerSha256: a73fa31771dd3cd18c42efb288604f7526a7d1ca3b4eaac0f861dfbcd36cbc9a
     InstallerType: zip
     NestedInstallerType: portable
     NestedInstallerFiles:

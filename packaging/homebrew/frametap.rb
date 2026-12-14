@@ -7,16 +7,16 @@ class Frametap < Formula
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/krazyjakee/frametap/releases/download/v#{version}/frametap-cli-macos-arm64.zip"
-      sha256 "b0a182730109cddc81c9952dbb0092f3be3d9292f1943a6b6db9db0bd4d18f13" # macos-arm64
+      sha256 "6a9e2655ee4ff8f16ee5ecd5cbb7ab2aff9b5d70a288ee9c851cb33f86e45540" # macos-arm64
     else
       url "https://github.com/krazyjakee/frametap/releases/download/v#{version}/frametap-cli-macos-x86_64.zip"
-      sha256 "78254642cd20d3ac0fa0ea56a03ae8f7a986ff4aaa0062e9fcaf80c5a12ac280" # macos-x86_64
+      sha256 "d54523c892d3bcc1db480f069a6c94950bb0ccf9d6bc619cab14af3ff740c2a5" # macos-x86_64
     end
   end
 
   on_linux do
     url "https://github.com/krazyjakee/frametap/releases/download/v#{version}/frametap-cli-linux.zip"
-    sha256 "6d8eec82cf92f76de4c7303a3037962a6ab0379da390f6e1e374f71db6fe277f" # linux
+    sha256 "05daece53b2f0c02e3db89e9d6de48879b06a7abce031bb082804c3e269e7a1e" # linux
   end
 
   def install
