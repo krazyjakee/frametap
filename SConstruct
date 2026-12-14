@@ -109,6 +109,10 @@ def voaac_objects(base_env, objdir):
     # __unused is an Android/BSD attribute macro glibc doesn't provide.
     vo.Append(CCFLAGS=['-fPIC', '-w', '-D__unused='])
     vo.Append(CXXFLAGS=['-w'])
+    if platform == 'darwin':
+        # These are C sources. CXXFLAGS alone leaves them host-only when
+        # building Intel or universal binaries on Apple Silicon.
+        vo.Append(CFLAGS=['-mmacosx-version-min=12.3'] + _arch_flags)
     objs = []
     for s in _voaac_srcs:
         stem = os.path.splitext(os.path.basename(s))[0]
